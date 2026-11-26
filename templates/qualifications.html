@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Educational Qualifications - FPADS</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        .page-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0 35px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: #2563a6;
+            color: white;
+            text-decoration: none;
+            padding: 13px 25px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background-color: #173b70;
+        }
+
+        .message {
+            text-align: center;
+            color: green;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2563a6;
+        }
+
+        @media(max-width: 600px) {
+
+            .page-navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .back-button {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SRIT - FPADS</h2>
+    <p>Faculty Performance Appraisal and Development System</p>
+</header>
+
+<main class="section-container">
+
+    <!-- PAGE HEADING -->
+    <div class="section-heading">
+
+        <h1>Section A - Educational Qualifications</h1>
+
+        <p>Enter your academic qualification details.</p>
+
+    </div>
+
+    <!-- SUCCESS / ERROR MESSAGE -->
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- QUALIFICATION FORM -->
+    <form method="POST">
+
+        <div class="form-card">
+
+            <h2>Educational Details</h2>
+
+            <div class="form-grid">
+
+                <!-- QUALIFICATION LEVEL -->
+                <div class="form-group">
+
+                    <label>Qualification Level</label>
+
+                    <select name="qualification_level" required>
+
+                        <option value="">Select</option>
+
+                        <option value="UG">UG</option>
+
+                        <option value="PG">PG</option>
+
+                        <option value="Ph.D">Ph.D</option>
+
+                        <option value="Other">Other</option>
+
+                    </select>
+
+                </div>
+
+                <!-- SPECIALIZATION -->
+                <div class="form-group">
+
+                    <label>Specialization</label>
+
+                    <input
+                        type="text"
+                        name="specialization"
+                        required
+                    >
+
+                </div>
+
+                <!-- UNIVERSITY -->
+                <div class="form-group">
+
+                    <label>University</label>
+
+                    <input
+                        type="text"
+                        name="university"
+                    >
+
+                </div>
+
+                <!-- COLLEGE NAME -->
+                <div class="form-group">
+
+                    <label>College Name</label>
+
+                    <input
+                        type="text"
+                        name="college_name"
+                    >
+
+                </div>
+
+                <!-- STATE -->
+                <div class="form-group">
+
+                    <label>State</label>
+
+                    <input
+                        type="text"
+                        name="state_name"
+                    >
+
+                </div>
+
+                <!-- PASSING YEAR -->
+                <div class="form-group">
+
+                    <label>Passing Year</label>
+
+                    <input
+                        type="number"
+                        name="passing_year"
+                        min="1950"
+                        max="2100"
+                    >
+
+                </div>
+
+                <!-- PERCENTAGE -->
+                <div class="form-group">
+
+                    <label>Percentage</label>
+
+                    <input
+                        type="number"
+                        name="percentage"
+                        step="0.01"
+                        min="0"
+                        max="100"
+                    >
+
+                </div>
+
+                <!-- CLASS / GRADE -->
+                <div class="form-group">
+
+                    <label>Class / Grade</label>
+
+                    <input
+                        type="text"
+                        name="class_grade"
+                    >
+
+                </div>
+
+            </div>
+
+            <!-- SAVE BUTTON -->
+            <div class="form-actions">
+
+                <button type="submit">
+                    Save Qualification
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- BACK TO SECTION A -->
+    <div class="page-navigation">
+
+        <a href="{{ url_for('section_a', faculty_id=faculty_id) }}"
+           class="back-button">
+
+            ← Back to Section A
+
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>SRIT | Faculty Performance Appraisal System</p>
+</footer>
+
+</body>
+</html>

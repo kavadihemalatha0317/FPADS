@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Section B - FPADS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .section-container {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        .section-container h2 {
+            text-align: center;
+            color: #ed7900;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .score-result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f2f6fc;
+            border-radius: 6px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .form-actions button,
+        .back-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            background: #ed7900;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .form-actions button:hover,
+        .back-button:hover {
+            background: #cc6500;
+        }
+
+        .message {
+            text-align: center;
+            color: green;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width:600px) {
+            .section-container {
+                margin: 15px;
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="section-container">
+
+    <h2>Section B - Teaching & Learning</h2>
+
+    <p><strong>Faculty ID:</strong> {{ faculty_id }}</p>
+    <p><strong>Faculty Name:</strong> {{ faculty_name }}</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label>Teaching Process Score</label>
+            <input type="number" name="teaching_process"
+                   min="0" step="0.01" required
+                   value="{{ data.teaching_process if data else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Student Feedback Score</label>
+            <input type="number" name="student_feedback"
+                   min="0" step="0.01" required
+                   value="{{ data.student_feedback if data else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Results Score</label>
+            <input type="number" name="results"
+                   min="0" step="0.01" required
+                   value="{{ data.results if data else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Theory Course Files Score</label>
+            <input type="number" name="theory_files"
+                   min="0" step="0.01" required
+                   value="{{ data.theory_files if data else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Practical Course Files Score</label>
+            <input type="number" name="practical_files"
+                   min="0" step="0.01" required
+                   value="{{ data.practical_files if data else '' }}">
+        </div>
+
+        <div class="score-result">
+            <p><strong>Section B Maximum:</strong> 150</p>
+
+            {% if result %}
+                <p><strong>Raw Total:</strong> {{ result.raw_total }}</p>
+                <p><strong>Section B Score:</strong>
+                    {{ result.final_score }} / 150
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('section_a', faculty_id=faculty_id) }}"
+               class="back-button">
+                ← Back to Section A
+            </a>
+
+            <button type="submit">Calculate Score</button>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

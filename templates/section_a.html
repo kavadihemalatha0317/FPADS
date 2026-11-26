@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Section A - FPADS</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .required {
+            color: red;
+            font-weight: bold;
+        }
+
+        .back-button {
+            background-color: #2563a6;
+            color: white;
+        }
+
+        .back-button:hover {
+            background-color: #173b70;
+        }
+
+        .page-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0 35px;
+        }
+
+        .page-navigation button,
+        .page-navigation a {
+            background: #2563a6;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .page-navigation button:hover,
+        .page-navigation a:hover {
+            background: #173b70;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2563a6;
+        }
+
+        .message {
+            text-align: center;
+            color: green;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        @media(max-width: 600px) {
+            .page-navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .page-navigation button,
+            .page-navigation a {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SRIT - Faculty Profile and Academic Data System</h1>
+</header>
+
+<main class="section-container">
+
+    <div class="section-heading">
+        <h1>Section A - Faculty Personal Details</h1>
+
+        <p>
+            Please provide your personal and professional information.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- SECTION A FORM -->
+    <form method="POST" id="sectionAForm">
+
+        <!-- Move to next page after saving -->
+        <input type="hidden" name="next_page" value="yes">
+
+        <div class="form-card">
+
+            <h2>Personal Information</h2>
+
+            <div class="form-grid">
+
+                <!-- FACULTY ID -->
+                <div class="form-group">
+                    <label>Faculty ID</label>
+
+                    <input
+                        type="text"
+                        value="{{ faculty_id }}"
+                        readonly
+                    >
+                </div>
+
+                <!-- FACULTY NAME -->
+                <div class="form-group">
+                    <label>
+                        Faculty Name <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="faculty_name"
+                        value="{{ data.faculty_name if data else '' }}"
+                        required
+                    >
+                </div>
+
+                <!-- DESIGNATION -->
+                <div class="form-group">
+                    <label>
+                        Designation <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="designation"
+                        value="{{ data.designation if data else '' }}"
+                        required
+                    >
+                </div>
+
+                <!-- DEPARTMENT -->
+                <div class="form-group">
+                    <label>
+                        Department <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="department"
+                        value="{{ data.department if data else '' }}"
+                        required
+                    >
+                </div>
+
+                <!-- HIGHEST QUALIFICATION -->
+                <div class="form-group">
+                    <label>
+                        Highest Qualification
+                        <span class="required">*</span>
+                    </label>
+
+                    <select name="qualification" required>
+
+                        <option value="">Select Qualification</option>
+
+                        <option value="UG"
+                            {% if data and data.qualification == 'UG' %}selected{% endif %}>
+                            UG
+                        </option>
+
+                        <option value="PG"
+                            {% if data and data.qualification == 'PG' %}selected{% endif %}>
+                            PG
+                        </option>
+
+                        <option value="Ph.D"
+                            {% if data and data.qualification == 'Ph.D' %}selected{% endif %}>
+                            Ph.D
+                        </option>
+
+                        <option value="Other"
+                            {% if data and data.qualification == 'Other' %}selected{% endif %}>
+                            Other
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- DATE OF BIRTH -->
+                <div class="form-group">
+                    <label>
+                        Date of Birth <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="date"
+                        name="dob"
+                        value="{{ data.dob if data else '' }}"
+                        required
+                    >
+                </div>
+
+                <!-- DATE OF JOINING -->
+                <div class="form-group">
+                    <label>
+                        Date of Joining <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="date"
+                        name="joining_date"
+                        value="{{ data.joining_date if data else '' }}"
+                        required
+                    >
+                </div>
+
+                <!-- PHD STATUS -->
+                <div class="form-group">
+                    <label>
+                        Ph.D Status <span class="required">*</span>
+                    </label>
+
+                    <select name="phd_status" required>
+
+                        <option value="">Select Status</option>
+
+                        <option value="Completed"
+                            {% if data and data.phd_status == 'Completed' %}selected{% endif %}>
+                            Completed
+                        </option>
+
+                        <option value="Pursuing"
+                            {% if data and data.phd_status == 'Pursuing' %}selected{% endif %}>
+                            Pursuing
+                        </option>
+
+                        <option value="Not Yet Registered"
+                            {% if data and data.phd_status == 'Not Yet Registered' %}selected{% endif %}>
+                            Not Yet Registered
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- PHD RESEARCH AREA -->
+                <div class="form-group">
+                    <label>Ph.D Research Area</label>
+
+                    <input
+                        type="text"
+                        name="research_area"
+                        value="{{ data.research_area if data else '' }}"
+                    >
+                </div>
+
+            </div>
+        </div>
+
+    </form>
+
+    <!-- PAGE NAVIGATION -->
+    <div class="page-navigation">
+
+        <a href="{{ url_for('login') }}" class="back-button">
+            ← Back
+        </a>
+
+        <button type="submit" form="sectionAForm">
+            Next: Educational Qualifications →
+        </button>
+
+    </div>
+
+</main>
+
+</body>
+</html>

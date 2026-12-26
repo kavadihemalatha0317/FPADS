@@ -1,0 +1,22 @@
+{% extends 'workflow_base.html' %}
+{% from '_appraisal_details.html' import details %}
+{% block content %}
+<h2>Appraisal Summary · {{ year }}</h2>
+<p>Status <strong class="status-pill">{{ status_labels.get(item.status, item.status) }}</strong></p>
+{% if item.note %}<p><strong>Review note</strong> {{ item.note }}</p>{% endif %}
+<p>Review your saved information before submitting.</p>
+{% for key, done in completion.items() %}
+  <details class="review-section">
+    <summary>{{ section_labels.get(key, extra_sections.get(key, {}).get('label', key)) }} <span class="status-pill">{{ 'Complete' if done else 'Pending' }}</span></summary>
+    {% if item.data.get(key) %}{{ details(item.data[key]) }}{% else %}<p>No saved information yet.</p>{% endif %}
+    <a href="{{ url_for('workflow.section', year=year, section=key) }}">{{ 'Edit section' if year_open and item.status in ['DRAFT','CHANGES_REQUESTED'] else 'View section' }}</a>
+  </details>
+{% endfor %}
+{% if item.status in ['DRAFT','CHANGES_REQUESTED'] and year_open %}
+  {% if false in completion.values() %}<p>Complete the pending sections before final submission.</p>{% endif %}
+  <form method="post" data-confirm-submit="Submit this appraisal for review? You will be unable to edit it unless changes are requested."><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><input type="hidden" name="version" value="{{ item.version }}">
+    <button {% if false in completion.values() %}disabled{% endif %}>Final Submit</button>
+  </form>
+{% elif not year_open %}<p>This academic year is closed.</p>{% endif %}
+{% set current_section = 'summary' %}{% include '_appraisal_navigation.html' %}
+{% endblock %}

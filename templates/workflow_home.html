@@ -1,0 +1,34 @@
+{% extends 'workflow_base.html' %}
+{% block content %}
+<h2>My Appraisals</h2>
+<p>Select an academic year to continue. Progress reflects your saved sections.</p>
+{% for year, opened, item, completion in years %}
+<article class="year-card">
+  <h3>{{ year }}</h3>
+  {% if item %}
+    <p>Status <strong class="status-pill">{{ status_labels.get(item.status, item.status) }}</strong></p>
+    {% if item.status == 'DRAFT' %}<p>Saved or in progress. Submit from Summary when ready.</p>{% endif %}
+    {% if not opened %}<p>This academic year is closed for editing.</p>{% endif %}
+    {% if item.note %}<p><strong>Review note</strong> {{ item.note }}</p>{% endif %}
+    <p><strong>{{ completion.values()|select|list|length }} of {{ completion|length }} sections complete</strong></p>
+    <div class="progress-track" role="progressbar" aria-label="Section completion" aria-valuenow="{{ completion.values()|select|list|length }}" aria-valuemin="0" aria-valuemax="{{ completion|length }}"><span style="width:{{ (100 * (completion.values()|select|list|length) / (completion|length))|round }}%"></span></div>
+    <div class="section-cards">
+      {% for key, done in completion.items() %}
+        <div class="section-card"><strong>{{ section_labels.get(key, extra_sections.get(key, {}).get('label', key)) }}</strong>
+          <span>{{ 'Complete' if done else 'Pending' }}</span>
+          <a href="{{ url_for('workflow.section', year=year, section=key) }}">{{ 'View / edit' if opened and item.status in ['DRAFT','CHANGES_REQUESTED'] else 'View' }}</a>
+        </div>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('workflow.summary', year=year) }}">Open Summary</a>
+  {% elif opened %}
+    <form method="post" action="{{ url_for('workflow.start', year=year) }}"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><button>Start appraisal</button></form>
+  {% else %}<p>Year closed</p>{% endif %}
+</article>
+{% else %}<p>No academic years configured yet. Contact the administrator if you expected to see one.</p>{% endfor %}
+<div class="account-actions">
+  <a href="{{ url_for('workflow.recovery_key') }}">Recovery key</a>
+  <a href="{{ url_for('faculty_change_password') }}">Change password</a>
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><button type="submit">Log out</button></form>
+</div>
+{% endblock %}

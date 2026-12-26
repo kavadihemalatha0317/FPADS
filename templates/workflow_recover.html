@@ -1,0 +1,13 @@
+{% extends "workflow_base.html" %}
+{% block content %}
+<h2>Forgot Password</h2>
+<form method="post"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+<p><label>Faculty ID <input name="faculty_id" required></label></p>
+<p><label>Recovery key <input name="key" type="password" autocomplete="off" required></label></p>
+<p><label for="new_password">New password</label><input id="new_password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></p>
+<p><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></p>
+<button>Reset password</button>
+</form>
+<p>If you lost the key, contact the administrator.</p>
+<a href="{{ url_for('login') }}">Faculty login</a>
+{% endblock %}

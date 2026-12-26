@@ -1,0 +1,17 @@
+{% extends "workflow_base.html" %}
+{% block content %}
+<h2>Academic Years and Reviews</h2>
+<form method="post"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+<label>Year <input name="year" placeholder="2026-27" required></label>
+<select name="open"><option value="1">Open</option><option value="0">Closed</option></select>
+<button>Save year</button>
+</form>
+{% for year, opened in years %}<p>{{ year }} · {{ 'Open' if opened else 'Closed' }}</p>{% endfor %}
+<h3>Appraisals</h3>
+{% for fid, year, status, version in submissions %}
+<article>{{ fid }} · {{ year }} · {{ status }}
+<a href="{{ url_for('workflow.review',faculty_id=fid,year=year) }}">Review</a></article>
+{% else %}<p>No submitted appraisals.</p>{% endfor %}
+<a href="{{ url_for('workflow.report') }}">Download CSV report</a>
+<a href="{{ url_for('admin_dashboard') }}">Admin dashboard</a>
+{% endblock %}

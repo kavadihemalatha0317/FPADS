@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Appraisals{% endblock %} - FPADS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { margin:0; background:#fff7ef; color:#33251b; font-family:Arial,sans-serif }
+    header { background:#ed7900; color:white; padding:20px; text-align:center }
+    main { max-width:1000px; margin:25px auto; padding:20px; background:white; border-radius:10px }
+    a { color:#713000; margin-right:12px } button { background:#713000; color:white; border:0; padding:10px 14px; border-radius:5px; cursor:pointer }
+    input,select,textarea { padding:10px; margin:5px; max-width:100%; box-sizing:border-box }
+    article { padding:15px; border:1px solid #efcfb5; margin:12px 0; border-radius:8px }
+    .message { color:#9b251b; font-weight:bold } pre { white-space:pre-wrap; overflow-wrap:anywhere }
+  </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+<script defer src="{{ url_for('static', filename='js/fpads-password-toggle.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/appraisal-ui.css') }}">
+<script defer src="{{ url_for('static', filename='js/appraisal-ui.js') }}"></script>
+</head>
+<body>
+<header><h1>SRIT - FPADS</h1></header>
+<main>
+{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="message" role="status">{{ message }}</p>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

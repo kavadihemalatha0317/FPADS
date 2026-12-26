@@ -1,0 +1,33 @@
+.section-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:16px 0; }
+.section-card, .review-section { border:1px solid #efcfb5; border-radius:12px; padding:14px; background:#fff; }
+.section-card { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.section-card a { margin-top:auto !important; }
+.status-pill { display:inline-block; background:#fff0df; color:#713000; border-radius:20px; padding:4px 10px; font-size:.9rem; }
+.progress-track { height:10px; background:#fff0df; border-radius:8px; overflow:hidden; }
+.progress-track span { display:block; height:100%; background:#ed7900; }
+.review-section { margin:12px 0; }
+.review-section > summary { color:#713000; font-weight:700; cursor:pointer; }
+.review-section > summary .status-pill { margin-left:8px; }
+.detail-list { margin:8px 0; }
+.detail-list > div { display:grid; grid-template-columns:minmax(110px, .35fr) minmax(0,1fr); gap:10px; padding:7px 0; border-bottom:1px solid #f4e6da; }
+.detail-list dt { font-weight:600; color:#713000; }
+.detail-list dd { margin:0; overflow-wrap:anywhere; }
+.detail-row { padding:10px; margin:8px 0; background:#fff7ef; border-radius:8px; }
+.account-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.save-reminder { color:#51463e; font-size:.92rem; }
+.review-confirmation { display:flex; align-items:flex-start; gap:10px; padding:12px; background:#fff7ef; border-radius:8px; }
+.review-confirmation input { width:auto !important; flex:none; }
+button:disabled { opacity:.6; cursor:not-allowed; }
+@media (max-width: 700px) {
+  .table-wrap:has(.enhanced-table) { overflow:visible; }
+  .enhanced-table, .enhanced-table tbody, .enhanced-table tr, .enhanced-table td { display:block; width:100%; min-width:0 !important; box-sizing:border-box; }
+  .enhanced-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .enhanced-table tr { border:1px solid #efcfb5; border-radius:10px; margin:12px 0; padding:8px; }
+  .enhanced-table td { border:0; padding:6px; }
+  .enhanced-table td::before { content:attr(data-label); display:block; font-weight:600; color:#713000; margin-bottom:4px; }
+  .enhanced-table input, .enhanced-table select { width:100%; min-width:0; margin:0; }
+  .rubric-content { padding:0 8px 12px !important; }
+  .detail-list > div { grid-template-columns:1fr; gap:3px; }
+}
+
+.appraisal-fields { border:0; padding:0; margin:0; min-width:0; }

@@ -1,0 +1,21 @@
+{% extends 'workflow_base.html' %}
+{% from '_appraisal_details.html' import details %}
+{% block content %}
+<h2>Review · {{ faculty_id }} · {{ year }}</h2>
+<p>Status <strong class="status-pill">{{ status_labels.get(item.status, item.status) }}</strong></p>
+{% if item.note %}<p><strong>Review note</strong> {{ item.note }}</p>{% endif %}
+{% for key, value in item.data.items() %}
+  <details class="review-section" {% if key == 'a' %}open{% endif %}>
+    <summary>{{ section_labels.get(key, extra_sections.get(key, {}).get('label', key)) }}</summary>
+    {{ details(value) }}
+  </details>
+{% endfor %}
+<form method="post"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+  <input type="hidden" name="version" value="{{ item.version }}">
+  <label for="review-note">Review note</label><textarea id="review-note" name="note" maxlength="1000" rows="4"></textarea>
+  {% if item.status == 'SUBMITTED' %}<button name="action" value="review">Begin review</button>{% endif %}
+  {% if item.status == 'UNDER_REVIEW' %}<button name="action" value="approve">Approve</button>{% endif %}
+  {% if item.status in ['SUBMITTED','UNDER_REVIEW'] %}<button name="action" value="changes">Request changes</button>{% endif %}
+</form>
+<a href="{{ url_for('workflow.admin') }}">Back to reviews</a>
+{% endblock %}

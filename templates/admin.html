@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - FPADS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        header { padding: 28px 18px; }
+        .admin-wrap { max-width: 1180px; width: 94%; margin: 32px auto; }
+        .admin-heading h2 { color: #713000; margin-bottom: 8px; }
+        .admin-heading p, .admin-note { color: #685546; }
+        .admin-cards { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 16px; margin: 22px 0; }
+        .admin-card { background: #fff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 3px 14px rgba(0,0,0,.07); }
+        .admin-card span { display: block; color: #685546; margin-bottom: 8px; }
+        .admin-card strong { color: #713000; font-size: 25px; }
+        .admin-search { display: flex; gap: 10px; margin: 20px 0; }
+        .admin-search input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #efcfb5; border-radius: 6px; font-size: 15px; }
+        .admin-search button, .admin-actions a { background: #ed7900; color: #fff; border: 0; border-radius: 6px; padding: 12px 18px; font-size: 15px; font-weight: bold; text-decoration: none; cursor: pointer; }
+        .admin-search button:hover, .admin-actions a:hover { background: #cc6500; }
+        .admin-table-wrap { overflow-x: auto; background: #fff; border-radius: 10px; box-shadow: 0 3px 14px rgba(0,0,0,.07); }
+        .admin-table { width: 100%; min-width: 800px; border-collapse: collapse; }
+        .admin-table th, .admin-table td { text-align: left; padding: 13px 14px; border-bottom: 1px solid #f3ddca; }
+        .admin-table th { background: #fff7ef; color: #713000; }
+        .status { display: inline-block; border-radius: 16px; padding: 5px 10px; font-size: 13px; font-weight: bold; }
+        .status-registered { background: #fff3e7; color: #713000; }
+        .status-unregistered { background: #fff3e7; color: #a94e00; }
+        .admin-message { text-align: center; color: #b42318; font-weight: bold; margin: 14px 0; }
+        .admin-actions { display: flex; gap: 12px; margin: 22px 0 38px; }
+        .admin-empty { text-align: center; color: #685546; padding: 28px; }
+        @media(max-width: 620px) {
+            .admin-cards { grid-template-columns: 1fr; }
+            .admin-search { flex-direction: column; }
+            .admin-search button { width: 100%; }
+        }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+</head>
+<body>
+    <header>
+        <h1>SRIT - Faculty Profile and Academic Data System</h1>
+    </header>
+    <main class="admin-wrap">
+        <div class="admin-heading">
+            <h2>Admin Dashboard</h2>
+            <p>Signed in as admin: <strong>{{ admin_id }}</strong></p>
+            <p class="admin-note">Faculty directory and account management.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}<p class="admin-message" role="status">{{ message }}</p>{% endfor %}
+        {% endwith %}
+
+        <section class="admin-cards" aria-label="Faculty summary">
+            <div class="admin-card"><span>Faculty shown</span><strong>{{ total_count }}</strong></div>
+            <div class="admin-card"><span>Registered accounts shown</span><strong>{{ registered_count }}</strong></div>
+        </section>
+
+        <form class="admin-search" method="GET" action="{{ url_for('admin_dashboard') }}">
+            <input type="search" name="q" value="{{ search }}" placeholder="Search faculty ID, name, or department">
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Faculty ID</th><th>Name</th><th>Designation</th>
+                        <th>Department</th><th>Account</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for faculty in faculty_rows %}
+                    <tr>
+                        <td>{{ faculty.faculty_id }}</td>
+                        <td>{{ faculty.faculty_name or '—' }}</td>
+                        <td>{{ faculty.designation or '—' }}</td>
+                        <td>{{ faculty.department or '—' }}</td>
+                        <td><span class="status {{ 'status-registered' if faculty.account_status == 'Registered' else 'status-unregistered' }}">{{ faculty.account_status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td class="admin-empty" colspan="5">No faculty records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="admin-actions" aria-label="Admin navigation"><a href="{{ url_for('workflow.admin') }}">Years and Reviews</a>
+            <a href="{{ url_for('admin_faculty_requests') }}">Review Faculty Requests</a>
+            <a href="{{ url_for('admin_faculty_accounts') }}">Manage Faculty Accounts</a>
+            <a href="{{ url_for('admin_change_password') }}">Change Password</a>
+            <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><button type="submit">Log out</button></form>
+        </nav>
+    </main>
+</body>
+</html>

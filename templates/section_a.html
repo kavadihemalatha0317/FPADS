@@ -10,18 +10,22 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     <style>
+        header {
+            padding: 30px 20px;
+        }
+
         .required {
             color: red;
             font-weight: bold;
         }
 
         .back-button {
-            background-color: #2563a6;
+            background-color: #b84a00;
             color: white;
         }
 
         .back-button:hover {
-            background-color: #173b70;
+            background-color: #713000;
         }
 
         .page-navigation {
@@ -33,7 +37,7 @@
 
         .page-navigation button,
         .page-navigation a {
-            background: #2563a6;
+            background: #b84a00;
             color: white;
             font-weight: bold;
             font-size: 16px;
@@ -47,13 +51,13 @@
 
         .page-navigation button:hover,
         .page-navigation a:hover {
-            background: #173b70;
+            background: #713000;
         }
 
         .form-group input:focus,
         .form-group select:focus {
             outline: none;
-            border-color: #2563a6;
+            border-color: #b84a00;
         }
 
         .message {
@@ -77,6 +81,10 @@
             }
         }
     </style>
+{% if not editable %}<style>form button, button[form] {display:none}</style>{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/appraisal-ui.css') }}">
+<script defer src="{{ url_for('static', filename='js/appraisal-ui.js') }}"></script>
 </head>
 
 <body>
@@ -102,10 +110,9 @@
     {% endwith %}
 
     <!-- SECTION A FORM -->
-    <form method="POST" id="sectionAForm">
-
-        <!-- Move to next page after saving -->
-        <input type="hidden" name="next_page" value="yes">
+    <p class="save-reminder">Save your changes before switching sections.</p>
+    <form data-track-changes {% if has_unsaved %}data-has-unsaved{% endif %} method="POST" id="sectionAForm">
+<fieldset class="appraisal-fields" {% if not editable %}disabled{% endif %}><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><input type="hidden" name="version" value="{{ version }}">
 
         <div class="form-card">
 
@@ -270,22 +277,17 @@
             </div>
         </div>
 
-    </form>
+    </fieldset>
+</form>
 
     <!-- PAGE NAVIGATION -->
-    <div class="page-navigation">
-
-        <a href="{{ url_for('login') }}" class="back-button">
-            ← Back
-        </a>
-
-        <button type="submit" form="sectionAForm">
-            Next: Educational Qualifications →
-        </button>
-
+    <div class="page-navigation appraisal-actions">
+        {% if editable %}<button type="submit" form="sectionAForm">Save Section A</button>{% endif %}
     </div>
 
 </main>
 
+
+        {% set current_section = 'a' %}{% include '_appraisal_navigation.html' %}
 </body>
 </html>

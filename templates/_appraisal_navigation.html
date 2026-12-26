@@ -1,0 +1,13 @@
+<nav class="appraisal-navigation" aria-label="Appraisal navigation">
+  <div class="appraisal-navigation-inner">
+    <p class="appraisal-navigation-title">Appraisal navigation</p>
+    <div class="appraisal-navigation-links">
+      {% for key, label in [('a', 'Section A'), ('qualifications', 'Qualifications'), ('b', 'Section B'), ('c', 'Section C')] %}
+        {% if key != current_section %}<a href="{{ url_for('workflow.section', year=year, section=key) }}">{{ label }}</a>{% endif %}
+      {% endfor %}
+      {% for key, spec in extra_sections.items() if key != current_section %}<a href="{{ url_for('workflow.section', year=year, section=key) }}">{{ spec.label }}</a>{% endfor %}
+      {% if current_section != 'summary' %}<a href="{{ url_for('workflow.summary', year=year) }}">Summary</a>{% endif %}
+      <a href="{{ url_for('workflow.home') }}">My appraisals</a>
+    </div>
+  </div>
+</nav>

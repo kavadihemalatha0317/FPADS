@@ -1,0 +1,44 @@
+{% extends 'workflow_base.html' %}
+{% block content %}
+<h2>Qualifications · {{ year }}</h2>
+<p>View your saved qualifications or update an entry while the appraisal is editable.</p>
+{% set fields = ['qualification_level','specialization','university','college_name','state_name','passing_year','percentage','class_grade'] %}
+{% for row in qualifications %}
+  <article class="qualification-card">
+    <h3>{{ row.qualification_level }} · {{ row.specialization }}</h3>
+    <details>
+      <summary>View details</summary>
+      <dl class="detail-list">
+        {% for field in fields %}<div><dt>{{ field|replace('_',' ')|title }}</dt><dd>{{ row.get(field) or '—' }}</dd></div>{% endfor %}
+      </dl>
+    </details>
+    {% if editable %}
+      <div class="account-actions">
+        <a href="{{ url_for('workflow.section', year=year, section='qualifications', edit=loop.index0, _anchor='qualification-form') }}">Edit</a>
+        <form method="post" data-confirm-submit="Remove this qualification?">
+          <input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+          <input type="hidden" name="version" value="{{ version }}">
+          <button name="remove" value="{{ loop.index0 }}">Remove</button>
+        </form>
+      </div>
+    {% endif %}
+  </article>
+{% else %}<p>No qualifications saved yet.</p>{% endfor %}
+{% if editable %}
+  <section id="qualification-form">
+    <h3>{{ 'Edit qualification' if edit_index is not none else 'Add qualification' }}</h3>
+    <p class="save-reminder">Save your changes before switching sections.</p>
+    <form data-track-changes {% if has_unsaved %}data-has-unsaved{% endif %} method="post">
+      <input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+      <input type="hidden" name="version" value="{{ version }}">
+      {% if edit_index is not none %}<input type="hidden" name="edit_index" value="{{ edit_index }}">{% endif %}
+      {% for field in fields %}
+        <p><label>{{ field|replace('_',' ')|title }} <input name="{{ field }}" value="{{ form_values.get(field, '') }}" {% if field in ['qualification_level','specialization'] %}required{% endif %}></label></p>
+      {% endfor %}
+      <button>{{ 'Save changes' if edit_index is not none else 'Add qualification' }}</button>
+      {% if edit_index is not none %}<a href="{{ url_for('workflow.section', year=year, section='qualifications') }}">Cancel edit</a>{% endif %}
+    </form>
+  </section>
+{% endif %}
+{% set current_section = 'qualifications' %}{% include '_appraisal_navigation.html' %}
+{% endblock %}

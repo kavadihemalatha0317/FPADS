@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Account Help - FPADS</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #fff7ef; color: #33251b; }
+    header { background: #ed7900; color: white; text-align: center; padding: 25px 15px; }
+    header h1 { margin: 0 0 8px; font-size: 28px; }
+    header p { margin: 0; }
+    main { flex: 1; display: grid; place-items: center; padding: 32px 16px; }
+    .box { width: min(440px, 100%); background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 18px #0002; }
+    h2 { color: #713000; margin: 0 0 14px; }
+    p { line-height: 1.5; }
+    label { display: block; font-weight: bold; margin: 16px 0 7px; }
+    input { width: 100%; padding: 12px; border: 1px solid #efcfb5; border-radius: 6px; font-size: 16px; }
+    button { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 6px; background: #ed7900; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+    a { display: block; margin-top: 18px; color: #713000; font-weight: bold; }
+    .message { color: #9b251b; font-weight: bold; }
+    footer { text-align: center; padding: 15px; color: #685546; }
+    @media(max-width:480px) { .box { padding: 22px; } }
+  </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+</head>
+<body>
+  <header><h1>SRIT - FPADS</h1><p>Faculty Performance Appraisal and Development System</p></header>
+  <main><section class="box">
+    <h2>Admin Account Help</h2>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    {% if help_type == 'forgot' %}
+    <p>The project owner can reset the admin password in the server configuration. Keep the password private and restart the application after updating it.</p>
+    {% else %}
+    <p>The project owner configures the admin account on the server. Public admin registration is disabled.</p>
+    {% endif %}
+    <a href="{{ url_for('admin_login') }}">Back to Admin Login</a>
+  </section></main>
+  <footer>SRIT | Faculty Performance Appraisal System</footer>
+</body>
+</html>

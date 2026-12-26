@@ -1,0 +1,112 @@
+/* SRIT palette. Keep text and focus indicators readable on orange and white. */
+:root {
+  --srit-orange: #ed7900;
+  --srit-action: #ed7900;
+  --srit-hover: #ff9b32;
+  --srit-ink: #33251b;
+  --srit-line: #efcfb5;
+  --srit-soft: #fff7ef;
+}
+body {
+  background: #fff !important;
+  color: var(--srit-ink) !important;
+}
+header {
+  background: var(--srit-orange) !important;
+  color: #291600 !important;
+}
+header h1, header p { color: #291600 !important; }
+h1, h2, h3, h4 { color: #713000 !important; }
+header h1 { color: #291600 !important; }
+.box, .login-box, .register-box, .verify-box, .form-card,
+.choice, .admin-card, .admin-table-wrap, article, main {
+  background-color: #fff !important;
+}
+button, input[type="submit"], input[type="button"], input[type="reset"], a {
+  background: var(--srit-action) !important;
+  color: #291600 !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+a {
+  display: inline-block;
+  padding: 9px 14px !important;
+  margin: 4px 3px !important;
+  line-height: 1.4;
+}
+button:hover, input[type="submit"]:hover, input[type="button"]:hover,
+input[type="reset"]:hover, a:hover {
+  background: var(--srit-hover) !important;
+  color: #291600 !important;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #8d3900 !important;
+  outline-offset: 3px;
+}
+input:not([type="hidden"]):not([type="submit"]):not([type="button"]),
+select, textarea {
+  background-color: #fff !important;
+  color: var(--srit-ink) !important;
+  border-color: var(--srit-line) !important;
+}
+th, .status-registered, .status-unregistered { background: var(--srit-soft) !important; color: #713000 !important; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+nav, .page-navigation, .admin-actions { gap: 8px; flex-wrap: wrap; }
+
+/* Appraisal navigation and form actions */
+.appraisal-navigation { padding: 18px 16px 30px; }
+.appraisal-navigation-inner { max-width: 1000px; margin: 0 auto; padding: 18px 22px; border: 1px solid #efcfb5; border-radius: 12px; background: #fff7ef; }
+.appraisal-navigation-title { margin: 0 0 10px; color: #713000; font-size: 1rem; font-weight: 700; }
+.appraisal-navigation-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.appraisal-navigation-links a { margin: 0 !important; }
+.appraisal-actions { justify-content: flex-end !important; gap: 10px; }
+.status-explanation { color: #51463e; line-height: 1.5; }
+@media (max-width: 600px) {
+  .appraisal-navigation-inner { padding: 14px; }
+  .appraisal-navigation-links a { flex: 1 1 auto; text-align: center; }
+}
+
+.password-field {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.password-field input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+}
+.password-field .password-toggle {
+  flex: 0 0 auto;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  font-size: 0.9rem;
+}
+
+/* Keep the admin navigation links and logout button the same size. */
+.admin-actions {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 12px !important;
+}
+.admin-actions form { display: flex; margin: 0; }
+.admin-actions a,
+.admin-actions button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 140px;
+  padding: 12px 18px !important;
+  margin: 0 !important;
+  font: 600 15px/1.3 Arial, sans-serif;
+}

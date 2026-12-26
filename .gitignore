@@ -16,3 +16,6 @@ uploads/*
 # Local database and logs
 *.log
 *.db
+
+# Private faculty approval queue
+backend/faculty_requests.sqlite3*

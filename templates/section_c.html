@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section C - FPADS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        header { padding: 30px 20px; }
+        .faculty-details { display:flex; flex-wrap:wrap; gap:24px; margin-bottom:20px; color:#33251b; }
+        .rubric-card { background:#fff; border-radius:10px; box-shadow:0 3px 14px rgba(0,0,0,.07); margin:16px 0; }
+        .rubric-card summary { cursor:pointer; padding:18px 22px; color:#713000; font-size:18px; font-weight:bold; }
+        .rubric-content { padding:0 20px 20px; }
+        .rubric-content p { color:#594638; line-height:1.5; }
+        .table-wrap { overflow-x:auto; }
+        .entry-table { width:100%; min-width:860px; border-collapse:collapse; margin-top:12px; }
+        .entry-table th,.entry-table td { border:1px solid #efcfb5; padding:9px; text-align:left; vertical-align:top; }
+        .entry-table th { background:#fff7ef; color:#713000; }
+        .entry-table input,.entry-table select { width:100%; min-width:100px; padding:9px; border:1px solid #efcfb5; border-radius:5px; }
+        .score-chip { display:inline-block; background:#fff3e7; color:#a94e00; border-radius:18px; padding:7px 12px; font-weight:bold; }
+        .score-result { background:#fff7ef; border-radius:8px; padding:18px; margin:24px 0; }
+        .message { text-align:center; color:#b42318; font-weight:bold; margin:14px 0; }
+        .note { font-size:14px; color:#685546; }
+        .page-navigation { gap:12px; flex-wrap:wrap; }
+        @media(max-width:650px) { .page-navigation { flex-direction:column; align-items:stretch; } .page-navigation a,.page-navigation button { width:100%; text-align:center; } }
+    </style>
+{% if not editable %}<style>form button, button[form] {display:none}</style>{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/appraisal-ui.css') }}">
+<script defer src="{{ url_for('static', filename='js/appraisal-ui.js') }}"></script>
+</head>
+<body>
+    <header>
+        <h1>SRIT - Faculty Profile and Academic Data System</h1>
+    </header>
+    <main class="section-container">
+        <div class="section-heading">
+            <h1>Section C - Professional Related Contributions</h1>
+            <p>Enter your activities for the current assessment year. Scores are calculated from the FPADS rubric.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+        {% endwith %}
+
+        <div class="faculty-details">
+            <p><strong>Faculty ID:</strong> {{ faculty_id }}</p>
+            <p><strong>Faculty Name:</strong> {{ faculty_name }}</p>
+        </div>
+
+        <p class="save-reminder">Save your changes before switching sections.</p>
+    <form data-track-changes {% if has_unsaved %}data-has-unsaved{% endif %} method="POST" action="{{ url_for('workflow.section', year=year, section='c') }}">
+<fieldset class="appraisal-fields" {% if not editable %}disabled{% endif %}><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><input type="hidden" name="version" value="{{ version }}">
+            <details class="rubric-card" open>
+                <summary>2.1 SWAYAM-NPTEL Courses <span class="score-chip">{{ scores['2.1'] }} / 25</span></summary>
+                <div class="rubric-content">
+                    <p>4 weeks = 6 points, 8 weeks = 12, 12+ weeks = 18. Elite, Elite + Silver, and Elite + Gold add 3, 5, and 7 points. Total is capped at 25.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Course title</th><th>Provider</th><th>Weeks</th><th>Result</th><th>Course link</th><th>Points</th></tr></thead><tbody>
+                    {% for row in data.nptel %}{% set i = loop.index0 %}
+                        <tr>
+                            <td><input name="nptel_title_{{ i }}" value="{{ row.title }}" aria-label="NPTEL course title {{ loop.index }}"></td>
+                            <td><input name="nptel_provider_{{ i }}" value="{{ row.provider }}" aria-label="NPTEL provider {{ loop.index }}"></td>
+                            <td><input type="number" min="0" step="1" name="nptel_weeks_{{ i }}" value="{{ row.weeks }}" aria-label="NPTEL duration in weeks {{ loop.index }}"></td>
+                            <td><select name="nptel_distinction_{{ i }}"><option value="">Select</option><option value="elite" {% if row.distinction == 'elite' %}selected{% endif %}>Elite</option><option value="silver" {% if row.distinction == 'silver' %}selected{% endif %}>Elite + Silver</option><option value="gold" {% if row.distinction == 'gold' %}selected{% endif %}>Elite + Gold</option></select></td>
+                            <td><input type="url" name="nptel_link_{{ i }}" value="{{ row.link }}" aria-label="NPTEL course link {{ loop.index }}"></td>
+                            <td>{{ row.score or 0 }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <details class="rubric-card">
+                <summary>2.2 Industry Internship / Training / Collaboration <span class="score-chip">{{ scores['2.2'] }} / 5</span></summary>
+                <div class="rubric-content">
+                    <p>5 points require at least 36 hours or 2 weeks and IQAC ratification before registration.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Activity title</th><th>Organization</th><th>Duration</th><th>Unit</th><th>IQAC ratified</th><th>Proof link</th><th>Points</th></tr></thead><tbody>
+                    {% for row in data.training %}{% set i = loop.index0 %}
+                        <tr>
+                            <td><input name="training_title_{{ i }}" value="{{ row.title }}"></td><td><input name="training_provider_{{ i }}" value="{{ row.provider }}"></td>
+                            <td><input type="number" min="0" step="0.5" name="training_duration_{{ i }}" value="{{ row.duration }}"></td>
+                            <td><select name="training_unit_{{ i }}"><option value="">Select</option><option value="hours" {% if row.unit == 'hours' %}selected{% endif %}>Hours</option><option value="weeks" {% if row.unit == 'weeks' %}selected{% endif %}>Weeks</option></select></td>
+                            <td><select name="training_ratified_{{ i }}"><option value="">Select</option><option value="yes" {% if row.ratified == 'yes' %}selected{% endif %}>Yes</option><option value="no" {% if row.ratified == 'no' %}selected{% endif %}>No</option></select></td>
+                            <td><input type="url" name="training_link_{{ i }}" value="{{ row.link }}"></td><td>{{ row.score or 0 }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <details class="rubric-card">
+                <summary>2.3 Student Projects / Competitions <span class="score-chip">{{ scores['2.3'] }} / 10</span></summary>
+                <div class="rubric-content">
+                    <p>Guiding student participation earns 5 points; winning a prize or receiving recognition earns 5. Total is capped at 10.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Competition / project</th><th>Type</th><th>Outcome</th><th>Proof link</th><th>Points</th></tr></thead><tbody>
+                    {% for row in data.guidance %}{% set i = loop.index0 %}
+                        <tr><td><input name="guidance_competition_{{ i }}" value="{{ row.competition }}"></td>
+                            <td><select name="guidance_category_{{ i }}"><option value="">Select</option><option value="participation" {% if row.category == 'participation' %}selected{% endif %}>Participation</option><option value="recognition" {% if row.category == 'recognition' %}selected{% endif %}>Prize / recognition</option></select></td>
+                            <td><input name="guidance_outcome_{{ i }}" value="{{ row.outcome }}"></td><td><input type="url" name="guidance_link_{{ i }}" value="{{ row.link }}"></td><td>{{ row.score or 0 }}</td></tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <details class="rubric-card">
+                <summary>2.4 FDPs / Workshops / STTPs / Conferences <span class="score-chip">{{ scores['2.4'] }} / 15</span></summary>
+                <div class="rubric-content">
+                    <p>External programs only. 2–5 days = 7.5 points; more than 5 days = 15. Online participation receives half points. Total is capped at 15.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Program title</th><th>Organizer</th><th>Days</th><th>Mode</th><th>External to SRIT</th><th>Proof link</th><th>Points</th></tr></thead><tbody>
+                    {% for row in data.fdp %}{% set i = loop.index0 %}
+                        <tr><td><input name="fdp_title_{{ i }}" value="{{ row.title }}"></td><td><input name="fdp_organizer_{{ i }}" value="{{ row.organizer }}"></td>
+                            <td><input type="number" min="0" step="0.5" name="fdp_days_{{ i }}" value="{{ row.days }}"></td>
+                            <td><select name="fdp_mode_{{ i }}"><option value="">Select</option><option value="offline" {% if row.mode == 'offline' %}selected{% endif %}>Offline</option><option value="online" {% if row.mode == 'online' %}selected{% endif %}>Online</option></select></td>
+                            <td><select name="fdp_external_{{ i }}"><option value="">Select</option><option value="yes" {% if row.external == 'yes' %}selected{% endif %}>Yes</option><option value="no" {% if row.external == 'no' %}selected{% endif %}>No</option></select></td>
+                            <td><input type="url" name="fdp_link_{{ i }}" value="{{ row.link }}"></td><td>{{ row.score or 0 }}</td></tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <details class="rubric-card">
+                <summary>2.5 MOOCs Created <span class="score-chip">{{ scores['2.5'] }} / 5</span></summary>
+                <div class="rubric-content">
+                    <p>The rubric gives a 5-point maximum but no per-course formula; enter the score awarded for each approved-platform course. Overall total is capped at 5.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Course title</th><th>Platform</th><th>Course link</th><th>Points awarded</th></tr></thead><tbody>
+                    {% for row in data.mooc %}{% set i = loop.index0 %}
+                        <tr><td><input name="mooc_title_{{ i }}" value="{{ row.title }}"></td><td><input name="mooc_platform_{{ i }}" value="{{ row.platform }}"></td><td><input type="url" name="mooc_link_{{ i }}" value="{{ row.link }}"></td><td><input type="number" min="0" max="5" step="0.5" name="mooc_score_{{ i }}" value="{{ row.score }}"></td></tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <details class="rubric-card">
+                <summary>2.6 Professional Memberships <span class="score-chip">{{ scores['2.6'] }} / 5</span></summary>
+                <div class="rubric-content">
+                    <p>Membership points are capped at 4; an official position adds 1 point once.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Organization</th><th>Type</th><th>Grade / level</th><th>Position</th><th>Membership points (0–4)</th></tr></thead><tbody>
+                    {% for row in data.membership %}{% set i = loop.index0 %}
+                        <tr><td><input name="membership_organization_{{ i }}" value="{{ row.organization }}"></td>
+                            <td><select name="membership_type_{{ i }}"><option value="">Select</option><option value="national" {% if row.type == 'national' %}selected{% endif %}>National</option><option value="international" {% if row.type == 'international' %}selected{% endif %}>International</option></select></td>
+                            <td><input name="membership_grade_{{ i }}" value="{{ row.grade }}"></td><td><input name="membership_position_{{ i }}" value="{{ row.position }}"></td>
+                            <td><input type="number" min="0" max="4" step="0.5" name="membership_points_{{ i }}" value="{{ row.points }}"></td></tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <details class="rubric-card">
+                <summary>2.7 Administrative / Additional Activities <span class="score-chip">{{ scores['2.7'] }} / 25</span></summary>
+                <div class="rubric-content">
+                    <p>Department-level activity = 5 points; institution-level activity = 10 points. Overall total is capped at 25.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Activity details</th><th>Proof link</th><th>Level</th><th>Points</th></tr></thead><tbody>
+                    {% for row in data.admin %}{% set i = loop.index0 %}
+                        <tr><td><input name="admin_activity_{{ i }}" value="{{ row.activity }}"></td><td><input type="url" name="admin_link_{{ i }}" value="{{ row.link }}"></td>
+                            <td><select name="admin_level_{{ i }}"><option value="">Select</option><option value="department" {% if row.level == 'department' %}selected{% endif %}>Department</option><option value="institution" {% if row.level == 'institution' %}selected{% endif %}>Institution</option></select></td><td>{{ row.score or 0 }}</td></tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <details class="rubric-card">
+                <summary>2.8 Collaborative Activities / Awards <span class="score-chip">{{ scores['2.8'] }} / 25</span></summary>
+                <div class="rubric-content">
+                    <p>Prior IQAC approval is required. Resource person / keynote = 10; offline guest lecture = 5; online guest lecture = 2.5; awards and journal reviewer points are each capped at 5. Overall total is capped at 25.</p>
+                    <div class="table-wrap"><table class="entry-table"><thead><tr><th>Activity details</th><th>Date</th><th>Type</th><th>IQAC approved</th><th>Proof link</th><th>Points</th></tr></thead><tbody>
+                    {% for row in data.collaboration %}{% set i = loop.index0 %}
+                        <tr><td><input name="collaboration_activity_{{ i }}" value="{{ row.activity }}"></td><td><input type="date" name="collaboration_date_{{ i }}" value="{{ row.date }}"></td>
+                            <td><select name="collaboration_category_{{ i }}"><option value="">Select</option><option value="resource" {% if row.category == 'resource' %}selected{% endif %}>Resource person / keynote</option><option value="guest_offline" {% if row.category == 'guest_offline' %}selected{% endif %}>Guest lecture, offline</option><option value="guest_online" {% if row.category == 'guest_online' %}selected{% endif %}>Guest lecture, online</option><option value="award" {% if row.category == 'award' %}selected{% endif %}>External award</option><option value="reviewer" {% if row.category == 'reviewer' %}selected{% endif %}>Scopus / WoS reviewer</option></select></td>
+                            <td><select name="collaboration_iqac_approved_{{ i }}"><option value="">Select</option><option value="yes" {% if row.iqac_approved == 'yes' %}selected{% endif %}>Yes</option><option value="no" {% if row.iqac_approved == 'no' %}selected{% endif %}>No</option></select></td>
+                            <td><input type="url" name="collaboration_link_{{ i }}" value="{{ row.link }}"></td><td>{{ row.score or 0 }}</td></tr>
+                    {% endfor %}
+                    </tbody></table></div>
+                </div>
+            </details>
+
+            <div class="score-result">
+                <p><strong>Section C total:</strong> {{ total_score }} / 115</p>
+                <p class="note">Scores are self-appraisal estimates and may be checked by HOD / evaluators according to the rubric.</p>
+            </div>
+
+            {% if editable %}<label class="review-confirmation"><input type="checkbox" name="reviewed" value="yes" {% if reviewed %}checked{% endif %}> I have reviewed Section C, including any zero scores.</label>{% endif %}
+            <div class="page-navigation appraisal-actions"><button type="submit">Save Section C</button></div>
+        </fieldset>
+</form>
+    </main>
+
+        {% set current_section = 'c' %}{% include '_appraisal_navigation.html' %}
+</body>
+</html>

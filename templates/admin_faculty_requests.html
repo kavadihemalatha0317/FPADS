@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Requests - FPADS</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #fff7ef; color: #33251b; }
+    header { background: #ed7900; color: white; text-align: center; padding: 24px; }
+    main { max-width: 850px; margin: 28px auto; padding: 0 16px; }
+    article { background: white; padding: 20px; border-radius: 10px; margin: 16px 0; }
+    h2, h3, a { color: #713000; }
+    button { padding: 10px 16px; border: 0; border-radius: 6px; background: #713000; color: white; cursor: pointer; }
+    button[value="reject"] { background: #9b251b; }
+    .message { font-weight: bold; }
+  </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+</head>
+<body>
+  <header><h1>SRIT - FPADS</h1></header>
+  <main>
+    <h2>Faculty Account Requests</h2>
+    <p>Verify the faculty member's identity through your institution before approving a request. Approval creates an account or changes its password.</p>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    {% for item in requests %}
+    <article>
+      <h3>{{ 'New registration' if item.kind == 'register' else 'Password reset' }}</h3>
+      <p>Faculty ID · {{ item.faculty_id }}</p>
+      {% if item.faculty_name %}<p>Submitted name · {{ item.faculty_name }}</p>{% endif %}
+      <p>Requested · {{ item.created_at }} UTC</p>
+      <form method="POST" action="{{ url_for('review_faculty_request', request_id=item.id) }}"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button name="action" value="approve" type="submit">Approve after verification</button>
+        <button name="action" value="reject" type="submit">Reject</button>
+      </form>
+    </article>
+    {% else %}
+    <p>No pending requests.</p>
+    {% endfor %}
+    <a href="{{ url_for('admin_dashboard') }}">Back to Admin Dashboard</a>
+  </main>
+</body>
+</html>

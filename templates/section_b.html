@@ -1,173 +1,157 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Section B - FPADS</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
-        .section-container {
-            max-width: 750px;
-            margin: 35px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        header {
+            padding: 30px 20px;
         }
 
-        .section-container h2 {
-            text-align: center;
-            color: #ed7900;
+        header h1 {
+            font-size: 24px;
         }
 
-        .form-group {
-            margin-bottom: 20px;
+        .faculty-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 22px;
+            color: #33251b;
         }
 
-        .form-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
         }
 
         .score-result {
             margin-top: 25px;
             padding: 15px;
-            background: #f2f6fc;
+            background: #fff7ef;
             border-radius: 6px;
         }
 
-        .form-actions {
+        .page-navigation {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             gap: 12px;
             margin-top: 25px;
-        }
-
-        .form-actions button,
-        .back-button {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            background: #ed7900;
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .form-actions button:hover,
-        .back-button:hover {
-            background: #cc6500;
         }
 
         .message {
             text-align: center;
             color: green;
-            margin-bottom: 15px;
+            font-weight: bold;
+            margin: 15px 0;
         }
 
-        @media(max-width:600px) {
-            .section-container {
-                margin: 15px;
-                padding: 20px;
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
             }
 
-            .form-actions {
+            .page-navigation {
                 flex-direction: column;
+                align-items: stretch;
+            }
+
+            .page-navigation button,
+            .page-navigation .back-button {
+                width: 100%;
+                text-align: center;
+                box-sizing: border-box;
             }
         }
     </style>
+{% if not editable %}<style>form button, button[form] {display:none}</style>{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/appraisal-ui.css') }}">
+<script defer src="{{ url_for('static', filename='js/appraisal-ui.js') }}"></script>
 </head>
-
 <body>
+    <header>
+        <h1>SRIT - Faculty Profile and Academic Data System</h1>
+    </header>
 
-<div class="section-container">
-
-    <h2>Section B - Teaching & Learning</h2>
-
-    <p><strong>Faculty ID:</strong> {{ faculty_id }}</p>
-    <p><strong>Faculty Name:</strong> {{ faculty_name }}</p>
-
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
-    <form method="POST">
-
-        <div class="form-group">
-            <label>Teaching Process Score</label>
-            <input type="number" name="teaching_process"
-                   min="0" step="0.01" required
-                   value="{{ data.teaching_process if data else '' }}">
+    <main class="section-container">
+        <div class="section-heading">
+            <h1>Section B - Teaching &amp; Learning</h1>
+            <p>Enter the teaching and learning assessment scores.</p>
         </div>
 
-        <div class="form-group">
-            <label>Student Feedback Score</label>
-            <input type="number" name="student_feedback"
-                   min="0" step="0.01" required
-                   value="{{ data.student_feedback if data else '' }}">
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message" role="status">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="form-card">
+            <h2>Teaching &amp; Learning Scores</h2>
+
+            <div class="faculty-details">
+                <p><strong>Faculty ID:</strong> {{ faculty_id }}</p>
+                <p><strong>Faculty Name:</strong> {{ faculty_name }}</p>
+            </div>
+
+            <p class="save-reminder">Save your changes before switching sections.</p>
+    <form data-track-changes {% if has_unsaved %}data-has-unsaved{% endif %} method="POST" action="{{ url_for('workflow.section', year=year, section='b') }}">
+<fieldset class="appraisal-fields" {% if not editable %}disabled{% endif %}><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><input type="hidden" name="version" value="{{ version }}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="teaching_process">Teaching Process Score · Max {{ section_b_limits.teaching_process }}</label>
+                        <input id="teaching_process" type="number" name="teaching_process"
+                               min="0" max="{{ section_b_limits.teaching_process }}" step="0.01" required
+                               value="{{ data.teaching_process if data else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="student_feedback">Student Feedback Score · Max {{ section_b_limits.student_feedback }}</label>
+                        <input id="student_feedback" type="number" name="student_feedback"
+                               min="0" max="{{ section_b_limits.student_feedback }}" step="0.01" required
+                               value="{{ data.student_feedback if data else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="results">Results Score · Max {{ section_b_limits.results }}</label>
+                        <input id="results" type="number" name="results"
+                               min="0" max="{{ section_b_limits.results }}" step="0.01" required
+                               value="{{ data.results if data else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="theory_files">Theory Course Files Score · Max {{ section_b_limits.theory_files }}</label>
+                        <input id="theory_files" type="number" name="theory_files"
+                               min="0" max="{{ section_b_limits.theory_files }}" step="0.01" required
+                               value="{{ data.theory_files if data else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="practical_files">Practical Course Files Score · Max {{ section_b_limits.practical_files }}</label>
+                        <input id="practical_files" type="number" name="practical_files"
+                               min="0" max="{{ section_b_limits.practical_files }}" step="0.01" required
+                               value="{{ data.practical_files if data else '' }}">
+                    </div>
+                </div>
+
+                <div class="score-result">
+                    <p><strong>Section B Maximum:</strong> {{ section_b_max }}</p>
+                    {% if score_warning %}<p role="alert">{{ score_warning }}</p>{% endif %}
+                    {% if result %}
+                        <p><strong>Saved Section B Score:</strong> {{ result.final_score }} / {{ section_b_max }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="page-navigation appraisal-actions"><button type="submit">Save Section B</button></div>
+            </fieldset>
+</form>
         </div>
+    </main>
 
-        <div class="form-group">
-            <label>Results Score</label>
-            <input type="number" name="results"
-                   min="0" step="0.01" required
-                   value="{{ data.results if data else '' }}">
-        </div>
-
-        <div class="form-group">
-            <label>Theory Course Files Score</label>
-            <input type="number" name="theory_files"
-                   min="0" step="0.01" required
-                   value="{{ data.theory_files if data else '' }}">
-        </div>
-
-        <div class="form-group">
-            <label>Practical Course Files Score</label>
-            <input type="number" name="practical_files"
-                   min="0" step="0.01" required
-                   value="{{ data.practical_files if data else '' }}">
-        </div>
-
-        <div class="score-result">
-            <p><strong>Section B Maximum:</strong> 150</p>
-
-            {% if result %}
-                <p><strong>Raw Total:</strong> {{ result.raw_total }}</p>
-                <p><strong>Section B Score:</strong>
-                    {{ result.final_score }} / 150
-                </p>
-            {% endif %}
-        </div>
-
-        <div class="form-actions">
-            <a href="{{ url_for('section_a', faculty_id=faculty_id) }}"
-               class="back-button">
-                ← Back to Section A
-            </a>
-
-            <button type="submit">Calculate Score</button>
-        </div>
-
-    </form>
-
-</div>
-
+        {% set current_section = 'b' %}{% include '_appraisal_navigation.html' %}
 </body>
 </html>

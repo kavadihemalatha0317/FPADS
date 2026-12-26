@@ -1,0 +1,6 @@
+{% extends "workflow_base.html" %}
+{% block content %}
+<h2>Log out?</h2>
+<form method="post"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><button>Log out</button></form>
+<a href="{{ url_for('home') }}">Cancel</a>
+{% endblock %}

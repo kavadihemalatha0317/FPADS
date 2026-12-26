@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - FPADS</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { margin: 0; background: #fff7ef; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: #f58220; color: white; text-align: center; padding: 25px 15px; }
+        header h1 { font-size: 27px; margin: 0 0 10px; }
+        .container { flex: 1; display: flex; justify-content: center; align-items: center; padding: 35px 15px; }
+        .verify-box { width: 100%; max-width: 440px; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+        h2 { text-align: center; color: #713000; margin: 0 0 10px; font-size: 27px; }
+        .description { text-align: center; color: #666; margin-bottom: 25px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+        input { width: 100%; padding: 13px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+        input:focus { outline: none; border-color: #b84a00; box-shadow: 0 0 4px rgba(37,99,166,.3); }
+        .button { width: 100%; padding: 13px; background: #b84a00; color: white; border: 0; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .button:hover { background: #713000; }
+        .resend { background: #685546; margin-top: 12px; }
+        .message { text-align: center; color: #b42318; font-weight: bold; margin-bottom: 15px; }
+        .login-link { display: block; text-align: center; margin-top: 22px; color: #b84a00; text-decoration: none; font-weight: bold; }
+        footer { text-align: center; padding: 15px; color: #666; font-size: 14px; }
+        @media(max-width:480px) { header h1 { font-size: 21px; } .verify-box { padding: 25px 20px; } }
+    </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/srit-theme.css') }}">
+
+<script defer src="{{ url_for('static', filename='js/fpads-password-toggle.js') }}"></script>
+</head>
+<body>
+    <header>
+        <h1>SRIT - FPADS</h1>
+        <p>Faculty Performance Appraisal and Development System</p>
+    </header>
+    <main class="container">
+        <div class="verify-box">
+            <h2>Verify Email</h2>
+            <p class="description">Enter the 6-digit code sent to {{ masked_email }}, then create your password.</p>
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+            {% endwith %}
+            <form method="POST" action="{{ url_for('verify_registration') }}"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+                <div class="form-group">
+                    <label for="otp">Email verification code</label>
+                    <input id="otp" type="text" name="otp" inputmode="numeric"
+                           pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Create password (minimum 8 characters)</label>
+                    <input id="password" type="password" name="password" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm password</label>
+                    <input id="confirm_password" type="password" name="confirm_password" minlength="8" required>
+                </div>
+                <button type="submit" class="button">Verify and Register</button>
+            </form>
+            <form method="POST" action="{{ url_for('resend_registration_otp') }}"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}">
+                <button type="submit" class="button resend">Resend Code</button>
+            </form>
+            <a class="login-link" href="{{ url_for('register') }}">Back to registration</a>
+        </div>
+    </main>
+    <footer><p>SRIT | Faculty Performance Appraisal System</p></footer>
+</body>
+</html>

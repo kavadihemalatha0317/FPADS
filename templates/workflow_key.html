@@ -1,0 +1,12 @@
+{% extends "workflow_base.html" %}
+{% block content %}
+<h2>Recovery Key</h2>
+{% if key %}
+<p>Save this key somewhere private. It is shown once and replaces any previous key.</p>
+<pre>{{ key }}</pre>
+{% else %}
+<p>Generate a private key to reset your password without email or approval. Generating a new key invalidates the old one.</p>
+<form method="post"><input type="hidden" name="site_csrf" value="{{ site_csrf() }}"><button>Generate key</button></form>
+{% endif %}
+<a href="{{ url_for('workflow.home') }}">My appraisals</a>
+{% endblock %}

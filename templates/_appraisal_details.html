@@ -1,0 +1,23 @@
+{% macro title(key) -%}{{ key|string|replace('_', ' ')|title }}{%- endmacro %}
+{% macro details(value) %}
+  {% if value is mapping %}
+    <dl class="detail-list">
+      {% for key, val in value.items() if val is not none and val != '' %}
+        <div><dt>{{ title(key) }}</dt><dd>
+          {% if val is mapping or (val is sequence and val is not string) %}{{ details(val) }}
+          {% elif val is sameas true %}Yes{% elif val is sameas false %}No{% else %}{{ val }}{% endif %}
+        </dd></div>
+      {% endfor %}
+    </dl>
+  {% elif value is sequence and value is not string %}
+    <div class="detail-rows">
+    {% for row in value %}
+      {% set filled = namespace(value=false) %}
+      {% if row is mapping %}
+        {% for key, val in row.items() if key != 'score' and val not in ('', none) %}{% set filled.value = true %}{% endfor %}
+      {% else %}{% set filled.value = true %}{% endif %}
+      {% if filled.value %}<div class="detail-row"><strong>Entry {{ loop.index }}</strong>{{ details(row) }}</div>{% endif %}
+    {% endfor %}
+    </div>
+  {% else %}{{ value }}{% endif %}
+{% endmacro %}
